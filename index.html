@@ -1,0 +1,364 @@
+<!doctype html>
+
+<html lang="fa" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>بازی پیام‌های آسمانی نهم</title>
+
+
+
+<meta name="theme-color" content="#1e3a5f">
+
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+
+
+<style>
+
+body{font-family:Vazirmatn,sans-serif}
+
+.option:disabled{opacity:.85}
+
+</style>
+
+</head>
+
+
+
+<body class="min-h-screen bg-gradient-to-br from-blue-900 to-slate-900 text-white flex items-center justify-center p-4">
+
+
+
+<div class="w-full max-w-xl">
+
+
+
+<!-- START -->
+
+<div id="start">
+
+<h1 class="text-3xl font-bold text-yellow-400 mb-4 text-center">
+
+🌟 بازی پیام‌های آسمانی نهم
+
+</h1>
+
+<input id="player" class="w-full p-3 rounded text-black mb-4" placeholder="نام دانش‌آموز">
+
+<button onclick="startGame()" class="w-full bg-yellow-400 text-blue-900 font-bold p-3 rounded">
+
+🎮 شروع بازی
+
+</button>
+
+</div>
+
+
+
+<!-- QUIZ -->
+
+<div id="quiz" class="hidden">
+
+<div class="flex justify-between mb-2 text-sm">
+
+<span>سوال <span id="qnum"></span></span>
+
+<span>امتیاز: <span id="score">0</span></span>
+
+</div>
+
+<h2 id="question" class="font-bold mb-4"></h2>
+
+<div id="options" class="space-y-2"></div>
+
+<button id="next" onclick="nextQ()" class="hidden mt-4 w-full bg-green-500 p-2 rounded">
+
+سوال بعدی ⬅️
+
+</button>
+
+</div>
+
+
+
+<!-- RESULT -->
+
+<div id="result" class="hidden text-center">
+
+<h2 class="text-2xl font-bold text-yellow-400 mb-2">پایان آزمون</h2>
+
+<p id="final"></p>
+
+<button onclick="location.reload()" class="mt-4 bg-yellow-400 text-blue-900 p-2 rounded w-full">
+
+🔄 شروع مجدد
+
+</button>
+
+</div>
+
+
+
+</div>
+
+
+
+<script>
+
+/* ================= QUESTION BANK (50) ================= */
+
+const questionBank = [
+
+{q:"ایمان واقعی جایگاهش کجاست؟",o:["زبان","قلب","ظاهر","رفتار"],c:1},
+
+{q:"هدف اصلی قیام امام زمان(عج) چیست؟",o:["قدرت","انتقام","عدالت جهانی","جنگ"],c:2},
+
+{q:"انتظار حقیقی به چه معناست؟",o:["بی‌عملی","اصلاح خود و جامعه","ترس","کناره‌گیری"],c:1},
+
+{q:"ثمره اصلی ایمان چیست؟",o:["اضطراب","آرامش","ترس","پوچی"],c:1},
+
+{q:"کدام مورد خرافه است؟",o:["نماز","توکل","نحس دانستن عدد ۱۳","دعا"],c:2},
+
+
+
+{q:"توکل به خدا یعنی؟",o:["رها کردن تلاش","اعتماد همراه تلاش","تنبلی","ترس"],c:1},
+
+{q:"عدل الهی یعنی چه؟",o:["برابری مطلق","بی‌عدالتی","قرار گرفتن هر چیز در جای خود","سخت‌گیری"],c:2},
+
+{q:"تقوا چه نتیجه‌ای دارد؟",o:["محدودیت","رشد انسان","انزوا","ترس"],c:1},
+
+{q:"نماز انسان را از چه چیزی بازمی‌دارد؟",o:["کار","گناه","تفریح","مطالعه"],c:1},
+
+{q:"هدف بعثت پیامبران چه بوده است؟",o:["قدرت","هدایت انسان‌ها","ثروت","جنگ"],c:1},
+
+
+
+{q:"کدام ویژگی از نشانه‌های ایمان است؟",o:["دروغ","بدقولی","امانت‌داری","خشم"],c:2},
+
+{q:"منبع اصلی شناخت احکام دینی چیست؟",o:["عقل","قرآن","عرف","نظر شخصی"],c:1},
+
+{q:"قرآن چه کتابی است؟",o:["علمی","تاریخی","هدایت","ادبی"],c:2},
+
+{q:"کدام رفتار نشانه تقواست؟",o:["ریا","خودنمایی","پرهیز از گناه","غرور"],c:2},
+
+{q:"هدف اصلی عبادت چیست؟",o:["عادت","نزدیکی به خدا","شهرت","پاداش دنیوی"],c:1},
+
+
+
+{q:"کدام مورد از آثار نماز است؟",o:["غفلت","نظم در زندگی","سستی","ترس"],c:1},
+
+{q:"انسان متوکل چگونه عمل می‌کند؟",o:["بی‌برنامه","با تلاش و امید","منفعل","مضطرب"],c:1},
+
+{q:"ایمان بدون عمل چگونه است؟",o:["کامل","ناقص","بی‌نیاز","پایدار"],c:1},
+
+{q:"کدام مورد باعث افزایش ایمان می‌شود؟",o:["گناه","یاد خدا","غفلت","تکبر"],c:1},
+
+{q:"عدالت اجتماعی یعنی؟",o:["تبعیض","حق‌کشی","رعایت حقوق دیگران","قدرت‌طلبی"],c:2},
+
+
+
+{q:"امام زمان(عج) چه نقشی دارد؟",o:["رهبر عدالت","پیامبر","دانشمند","قاضی"],c:0},
+
+{q:"انتظار فرج چه اثری دارد؟",o:["ناامیدی","مسئولیت‌پذیری","ترس","انزوا"],c:1},
+
+{q:"خرافات چه آسیبی دارند؟",o:["تقویت عقل","تضعیف فکر","هدایت","آرامش"],c:1},
+
+{q:"کدام کار نشانه عقلانیت دینی است؟",o:["تعصب","تفکر","تقلید کور","بی‌تفاوتی"],c:1},
+
+{q:"هدف زندگی از دیدگاه دینی چیست؟",o:["لذت","قرب الهی","ثروت","قدرت"],c:1},
+
+
+
+{q:"کدام مورد باعث دوری از خدا می‌شود؟",o:["دعا","توبه","گناه","نماز"],c:2},
+
+{q:"توبه واقعی شامل چیست؟",o:["پشیمانی","ترک گناه","جبران","همه موارد"],c:3},
+
+{q:"کدام رفتار ناپسند است؟",o:["صداقت","امانت","غیبت","احسان"],c:2},
+
+{q:"هدف از احکام دینی چیست؟",o:["سختی","رشد انسان","محدودیت","کنترل"],c:1},
+
+{q:"ایمان قوی چه اثری دارد؟",o:["اضطراب","ثبات","سستی","غرور"],c:1},
+
+
+
+{q:"کدام مورد نشانه نفاق است؟",o:["راستی","دو‌رویی","صداقت","شجاعت"],c:1},
+
+{q:"امر به معروف یعنی؟",o:["اجبار","دعوت به خوبی","سرزنش","تنبیه"],c:1},
+
+{q:"نهی از منکر یعنی؟",o:["بی‌تفاوتی","بازداشتن از بدی","خشونت","قهر"],c:1},
+
+{q:"هدف از زندگی اجتماعی چیست؟",o:["رقابت","همکاری","برتری","انزوا"],c:1},
+
+{q:"کدام صفت پسندیده است؟",o:["تکبر","حسد","صبر","دروغ"],c:2},
+
+
+
+{q:"صبر در برابر سختی‌ها چه نتیجه‌ای دارد؟",o:["ضعف","رشد","شکست","ترس"],c:1},
+
+{q:"ایمان و عقل چه رابطه‌ای دارند؟",o:["تضاد","بی‌ارتباط","مکمل هم","متضاد"],c:2},
+
+{q:"کدام مورد از آثار گناه است؟",o:["آرامش","قساوت قلب","امید","رشد"],c:1},
+
+{q:"هدف نهایی انسان چیست؟",o:["ثروت","شهرت","رضایت الهی","قدرت"],c:2},
+
+{q:"کدام مورد باعث سعادت انسان می‌شود؟",o:["ایمان و عمل صالح","قدرت","ثروت","شهرت"],c:0}
+
+];
+
+
+
+/* ================= GAME LOGIC ================= */
+
+let questions=[],i=0,score=0,player="";
+
+
+
+function startGame(){
+
+player=document.getElementById("player").value.trim();
+
+if(!player) return alert("نام را وارد کنید");
+
+questions=[...questionBank].sort(()=>0.5-Math.random()).slice(0,10);
+
+document.getElementById("start").classList.add("hidden");
+
+document.getElementById("quiz").classList.remove("hidden");
+
+showQ();
+
+}
+
+
+
+function showQ(){
+
+document.getElementById("qnum").innerText=`${i+1}/10`;
+
+document.getElementById("score").innerText=score;
+
+document.getElementById("question").innerText=questions[i].q;
+
+const opt=document.getElementById("options");
+
+opt.innerHTML="";
+
+questions[i].o.forEach((t,idx)=>{
+
+const b=document.createElement("button");
+
+b.className="option w-full bg-white/10 p-2 rounded";
+
+b.innerText=t;
+
+b.onclick=()=>answer(idx);
+
+opt.appendChild(b);
+
+});
+
+document.getElementById("next").classList.add("hidden");
+
+}
+
+
+
+function answer(idx){
+
+const q=questions[i];
+
+document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+
+if(idx===q.c) score+=10; else score=Math.max(0,score-5);
+
+document.querySelectorAll(".option")[q.c].classList.add("bg-green-600");
+
+if(idx!==q.c) document.querySelectorAll(".option")[idx].classList.add("bg-red-600");
+
+document.getElementById("score").innerText=score;
+
+document.getElementById("next").classList.remove("hidden");
+
+}
+
+
+
+function nextQ(){
+
+i<questions.length-1 ? (i++,showQ()) : endGame();
+
+}
+
+
+
+function endGame(){
+
+document.getElementById("quiz").classList.add("hidden");
+
+document.getElementById("result").classList.remove("hidden");
+
+document.getElementById("final").innerText =
+
+`${player} عزیز 🌱
+
+از ۱۰ سؤال، امتیاز شما ${score} است`;
+
+}
+
+
+
+/* ================= PWA ================= */
+
+const manifest={
+
+name:"پیام‌های آسمانی نهم",
+
+short_name:"پیام آسمانی",
+
+start_url:".",
+
+display:"standalone",
+
+background_color:"#1e3a5f",
+
+theme_color:"#1e3a5f"
+
+};
+
+const mBlob=new Blob([JSON.stringify(manifest)],{type:"application/json"});
+
+const link=document.createElement("link");
+
+link.rel="manifest";
+
+link.href=URL.createObjectURL(mBlob);
+
+document.head.appendChild(link);
+
+
+
+if("serviceWorker"in navigator){
+
+const sw=new Blob([`self.addEventListener("fetch",e=>e.respondWith(fetch(e.request)))`],
+
+{type:"text/javascript"});
+
+navigator.serviceWorker.register(URL.createObjectURL(sw));
+
+}
+
+</script>
+
+
+
+</body>
+
+</html>
+
